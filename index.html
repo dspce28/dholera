@@ -112,12 +112,13 @@ canvas,img{display:block}
 .card{
   position:absolute;display:block;
   background-image:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_075144_175f1302-11c1-4f72-b7ef-35320b7d50e1.png&w=2048&q=90");
-  background-size:204% 204%;background-color:var(--clay);
+  /* The sheet is square: "auto" keeps its proportions, 212.4% pushes the cream gutters out of view. */
+  background-size:212.4% auto;background-color:var(--clay);
   box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(60,35,15,.22)
 }
-.card.c1{left:calc(628*var(--u));top:calc(93*var(--u));width:calc(408*var(--u));height:calc(275*var(--u));background-position:1% 1%;z-index:3}
-.card.c2{left:calc(1050*var(--u));top:calc(143*var(--u));width:calc(275*var(--u));height:calc(182*var(--u));background-position:99% 1%;z-index:2}
-.card.c3{left:calc(964*var(--u));top:calc(340*var(--u));width:calc(409*var(--u));height:calc(203*var(--u));background-position:1% 99%;z-index:2}
+.card.c1{left:calc(628*var(--u));top:calc(93*var(--u));width:calc(408*var(--u));height:calc(275*var(--u));background-position:3.5% 16.5%;z-index:3}
+.card.c2{left:calc(1050*var(--u));top:calc(143*var(--u));width:calc(275*var(--u));height:calc(182*var(--u));background-position:96.7% 23.3%;z-index:2}
+.card.c3{left:calc(964*var(--u));top:calc(340*var(--u));width:calc(409*var(--u));height:calc(203*var(--u));background-position:3.5% 82.2%;z-index:2}
 .card .go{position:absolute;right:calc(14*var(--u));bottom:calc(14*var(--u));width:calc(36*var(--u));height:calc(36*var(--u));border:max(1px,calc(1.5*var(--u))) solid #fff;border-radius:50%;transition:background-color .4s}
 .card .go::before{content:"";position:absolute;left:50%;top:50%;width:calc(8*var(--u));height:calc(8*var(--u));border:solid #fff;border-width:max(1px,calc(1.5*var(--u))) max(1px,calc(1.5*var(--u))) 0 0;transform:translate(-68%,-50%) rotate(45deg)}
 .card:focus-visible{outline-color:var(--ink)}
