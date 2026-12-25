@@ -40,7 +40,7 @@ html{background:var(--dark);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--dark);color:var(--cream);font-family:var(--label);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,p,figure{margin:0;font-weight:inherit}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 canvas,img{display:block}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 [tabindex="-1"]:focus{outline:none}
@@ -124,6 +124,31 @@ canvas,img{display:block}
 .card:focus-visible{outline-color:var(--ink)}
 @media (hover:hover){.card:hover .go{background-color:rgba(28,18,10,.45)}}
 
+/* ---------- Enquiry dialog ---------- */
+.enquiry{width:min(520px,100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:clamp(24px,5vw,44px);border:0;background:var(--stage);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;transition:opacity .4s,transform .4s cubic-bezier(.25,1,.5,1)}
+.enquiry::backdrop{background:rgba(18,12,7,.72)}
+.enquiry h2{padding-right:44px;font-size:clamp(18px,2vw,22px);line-height:1.3}
+.enquiry h2:focus{outline:none}
+.enquiry-close{position:absolute;right:16px;top:16px;width:44px;height:44px}
+.enquiry-close::before,.enquiry-close::after{content:"";position:absolute;left:12px;right:12px;top:21px;height:2px;background:currentColor;transform:rotate(45deg)}
+.enquiry-close::after{transform:rotate(-45deg)}
+.field{margin-top:22px}
+.field label{display:block;margin-bottom:8px;font-size:12px}
+.field input,.field select{display:block;width:100%;height:48px;padding:0 12px;border:1.5px solid rgba(28,18,10,.6);border-radius:0;background-color:#f8ece5;color:var(--ink);font:400 16px var(--label);letter-spacing:0}
+.field select{appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(-45deg,transparent 50%,var(--ink) 50%);background-size:7px 7px;background-position:calc(100% - 21px) 21px,calc(100% - 14px) 21px;background-repeat:no-repeat}
+.field [aria-invalid=true]{border-color:#8a2b12}
+.field-error,.enquiry-status{font-size:12px;line-height:1.5;color:#8a2b12}
+.field-error{margin-top:6px}
+.field-error:empty,.enquiry-status:empty{display:none}
+.enquiry-status{margin-top:20px}
+.enquiry-send{width:100%;min-height:50px;margin-top:26px;border-radius:999px;background:var(--ink);color:var(--cream);font-size:13px}
+.enquiry-send[aria-disabled=true]{opacity:.65;cursor:progress}
+.enquiry-done p{margin-top:16px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.hp{position:absolute;left:-9999px}
+@starting-style{.enquiry[open]{opacity:0;transform:translateY(24px)}}
+.rm .enquiry{transition:none}
+.rm:has(.enquiry[open]){overflow:hidden}
+
 /* ---------- Small screens ---------- */
 @media (max-width:991.98px){
   :root{--u:calc(100vw / 390);--bar:calc(100vh - 100svh)}
@@ -194,12 +219,12 @@ canvas,img{display:block}
         <a class="logo" href="#top">SAVARRA</a>
         <div class="nav-r">
           <span class="lang">EN</span>
-          <a class="pill" href="#prologue" data-magnetic>Consultation</a>
+          <button class="pill" type="button" aria-haspopup="dialog" data-enquire data-magnetic>Consultation</button>
         </div>
       </nav>
       <p class="hero-label lbl pop">Investment project</p>
       <h1 class="wordmark-w"><span class="sr">Savarra</span><canvas class="slat" id="wordmark" aria-hidden="true"></canvas></h1>
-      <div class="badge-w"><a class="badge lbl" href="#prologue" data-magnetic>Invest in<br>Savarra</a></div>
+      <div class="badge-w"><button class="badge lbl" type="button" aria-haspopup="dialog" data-enquire data-magnetic>Invest in<br>Savarra</button></div>
       <div class="info lbl">
         <div><b>Private lodge</b><span>Southern plains</span></div>
         <div><b>Long-term value</b><span>Sustainable stays</span></div>
@@ -236,6 +261,112 @@ canvas,img{display:block}
 
 <button class="sound" type="button" aria-label="Sound indicator animation" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i></button>
 
+<!-- data-endpoint: https URL that accepts a JSON POST of {name, email, budget} and answers 2xx.
+     While it is empty the form tells visitors that nothing was sent. -->
+<dialog class="enquiry" id="enquiry" aria-labelledby="enquiry-h" data-lenis-prevent>
+  <form novalidate data-endpoint="">
+    <h2 class="lbl" id="enquiry-h">Request a consultation</h2>
+    <div class="field">
+      <label for="eq-name">Name</label>
+      <input id="eq-name" name="name" autocomplete="name" maxlength="120" required autofocus aria-describedby="eq-name-e">
+      <p class="field-error" id="eq-name-e"></p>
+    </div>
+    <div class="field">
+      <label for="eq-email">Email</label>
+      <input id="eq-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="eq-email-e">
+      <p class="field-error" id="eq-email-e"></p>
+    </div>
+    <div class="field">
+      <label for="eq-budget">Budget range</label>
+      <select id="eq-budget" name="budget" required aria-describedby="eq-budget-e">
+        <option value="">Choose a range</option>
+        <option>Under $250,000</option>
+        <option>$250,000 to $500,000</option>
+        <option>$500,000 to $1 million</option>
+        <option>Over $1 million</option>
+        <option>Not sure yet</option>
+      </select>
+      <p class="field-error" id="eq-budget-e"></p>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="enquiry-status" role="alert"></p>
+    <button class="enquiry-send lbl" type="submit">Send enquiry</button>
+  </form>
+  <div class="enquiry-done" hidden>
+    <h2 class="lbl" tabindex="-1">Enquiry sent</h2>
+    <p></p>
+  </div>
+  <button class="enquiry-close" type="button" aria-label="Close"></button>
+</dialog>
+<script>
+/* Enquiry dialog. Kept apart from the animation code so it works even if a CDN script is blocked. */
+(() => {
+  const dialog = document.getElementById("enquiry"), form = dialog.querySelector("form");
+  const status = dialog.querySelector(".enquiry-status"), send = dialog.querySelector(".enquiry-send");
+  const done = dialog.querySelector(".enquiry-done"), fields = [form.elements.name, form.elements.email, form.elements.budget];
+  const problem = {
+    name: () => "Enter your name.",
+    email: el => el.validity.valueMissing ? "Enter your email address." : "Enter an email address like name@example.com.",
+    budget: () => "Choose a budget range."
+  };
+  let sending = false;
+
+  function check(el) {
+    if (el.name === "name") el.setCustomValidity(el.value.trim() ? "" : "blank");
+    const ok = el.validity.valid;
+    el.setAttribute("aria-invalid", String(!ok));
+    document.getElementById(el.id + "-e").textContent = ok ? "" : problem[el.name](el);
+    return ok;
+  }
+  fields.forEach(el => el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") check(el); }));
+
+  document.querySelectorAll("[data-enquire]").forEach(b => b.addEventListener("click", () => {
+    if (!done.hidden) { done.hidden = true; form.hidden = false; form.reset(); }
+    status.textContent = "";
+    dialog.showModal();
+    dispatchEvent(new CustomEvent("enquiry", { detail: true }));
+  }));
+  dialog.addEventListener("close", () => dispatchEvent(new CustomEvent("enquiry", { detail: false })));
+  dialog.querySelector(".enquiry-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("pointerdown", e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (sending) return;
+    status.textContent = "";
+    const bad = fields.filter(el => !check(el));
+    if (bad.length) return bad[0].focus();
+    if (form.elements.website.value) return; // filled in by a bot
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) { status.textContent = "Enquiries aren't open yet, so nothing was sent."; return; }
+
+    sending = true;
+    send.setAttribute("aria-disabled", "true");
+    send.textContent = "Sending";
+    const data = Object.fromEntries(fields.map(el => [el.name, el.value.trim()]));
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data), signal: AbortSignal.timeout(15000)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      done.querySelector("p").textContent = `We'll reply to ${data.email}.`;
+      form.hidden = true;
+      done.hidden = false;
+      done.querySelector("h2").focus();
+    } catch (err) {
+      console.warn("[enquiry]", err.message);
+      status.textContent = "We couldn't confirm your enquiry was sent. Your details are still here. Check your connection and try again.";
+    }
+    sending = false;
+    send.removeAttribute("aria-disabled");
+    send.textContent = "Send enquiry";
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
@@ -309,6 +440,7 @@ if (!reduced && window.Lenis) {
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   lenis.on("scroll", ScrollTrigger.update);
+  addEventListener("enquiry", e => e.detail ? lenis.stop() : lenis.start());
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
   const target = $(a.getAttribute("href"));
