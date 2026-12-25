@@ -261,10 +261,10 @@ canvas,img{display:block}
 
 <button class="sound" type="button" aria-label="Sound indicator animation" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i></button>
 
-<!-- data-endpoint: https URL that accepts a JSON POST of {name, email, budget} and answers 2xx.
-     While it is empty the form tells visitors that nothing was sent. -->
+<!-- Handled by api/enquiry.mjs. Without its environment variables it answers 503, and the form
+     tells visitors that nothing was sent. -->
 <dialog class="enquiry" id="enquiry" aria-labelledby="enquiry-h" data-lenis-prevent>
-  <form novalidate data-endpoint="">
+  <form novalidate data-endpoint="/api/enquiry">
     <h2 class="lbl" id="enquiry-h">Request a consultation</h2>
     <div class="field">
       <label for="eq-name">Name</label>
@@ -339,27 +339,29 @@ canvas,img{display:block}
     status.textContent = "";
     const bad = fields.filter(el => !check(el));
     if (bad.length) return bad[0].focus();
-    if (form.elements.website.value) return; // filled in by a bot
-    const endpoint = form.dataset.endpoint;
-    if (!endpoint) { status.textContent = "Enquiries aren't open yet, so nothing was sent."; return; }
+    if (form.elements.website.value) { // a hidden field that only bots, or an eager autofill, complete
+      form.elements.website.value = "";
+      status.textContent = "Nothing was sent, because a hidden field had been filled in. Please send it again.";
+      return;
+    }
 
     sending = true;
     send.setAttribute("aria-disabled", "true");
     send.textContent = "Sending";
     const data = Object.fromEntries(fields.map(el => [el.name, el.value.trim()]));
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch(form.dataset.endpoint, {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data), signal: AbortSignal.timeout(15000)
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { closed: res.status === 503 });
       done.querySelector("p").textContent = `We'll reply to ${data.email}.`;
       form.hidden = true;
       done.hidden = false;
       done.querySelector("h2").focus();
     } catch (err) {
       console.warn("[enquiry]", err.message);
-      status.textContent = "We couldn't confirm your enquiry was sent. Your details are still here. Check your connection and try again.";
+      status.textContent = err.closed ? "Enquiries aren't open yet, so nothing was sent." : "We couldn't confirm your enquiry was sent. Your details are still here. Check your connection and try again.";
     }
     sending = false;
     send.removeAttribute("aria-disabled");
