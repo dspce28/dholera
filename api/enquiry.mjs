@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 /**
- * POST /api/enquiry  {name, email, budget}
+ * POST /api/enquiry  {name, email, interest}
  * Emails one enquiry through Resend. Answers 200 only once Resend has accepted it.
  *
  * Environment: RESEND_API_KEY, ENQUIRY_TO (your inbox), ENQUIRY_FROM (a sender on a domain verified in Resend).
@@ -42,11 +42,11 @@ export async function POST(request) {
     return reply(400, { error: "invalid_json" });
   }
 
-  const name = line(data?.name, 120), email = line(data?.email, 254), budget = line(data?.budget, 60);
+  const name = line(data?.name, 120), email = line(data?.email, 254), interest = line(data?.interest, 60);
   const fields = [];
   if (!name) fields.push("name");
   if (!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(email)) fields.push("email");
-  if (!budget) fields.push("budget");
+  if (!interest) fields.push("interest");
   if (fields.length) return reply(400, { error: "invalid_fields", fields });
 
   const { RESEND_API_KEY, ENQUIRY_TO, ENQUIRY_FROM } = process.env;
@@ -59,8 +59,8 @@ export async function POST(request) {
     from: ENQUIRY_FROM,
     to: [ENQUIRY_TO],
     reply_to: email,
-    subject: `Savarra enquiry from ${name}`,
-    text: `Name: ${name}\nEmail: ${email}\nBudget range: ${budget}\n\nReply to this email to answer them directly.`
+    subject: `Vibrant Valley enquiry from ${name}`,
+    text: `Name: ${name}\nEmail: ${email}\nInterested in: ${interest}\n\nReply to this email to answer them directly.`
   });
 
   try {
@@ -69,7 +69,7 @@ export async function POST(request) {
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
         "Content-Type": "application/json",
-        "User-Agent": "savarra-enquiry/1.0",
+        "User-Agent": "vibrant-valley-enquiry/1.0",
         // Same details within 24 hours = same email, so retrying after a timeout cannot send it twice.
         "Idempotency-Key": "enquiry/" + createHash("sha256").update(message).digest("hex")
       },
